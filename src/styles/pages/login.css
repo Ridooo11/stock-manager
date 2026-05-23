@@ -1,0 +1,17 @@
+.login-shell { display: grid; grid-template-columns: 1fr 1fr; height: 100vh; width: 100vw; }
+.login-form-side { display: grid; place-items: center; padding: 32px; background: var(--bg); }
+.login-form { width: 360px; max-width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.login-art-side {
+  background: var(--bg-subtle);
+  border-left: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+@media (max-width: 880px) {
+  .login-shell { grid-template-columns: 1fr; }
+  .login-art-side { display: none; }
+}

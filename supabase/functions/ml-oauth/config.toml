@@ -1,0 +1,2 @@
+[functions.ml-oauth]
+verify_jwt = false

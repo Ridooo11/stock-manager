@@ -1,0 +1,30 @@
+.dash-hover-row {
+  padding: 10px 12px;
+  border-radius: 6px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+}
+.dash-hover-row:hover { background: var(--bg-hover); }
+
+.dash-bar-col {
+  position: relative;
+}
+.dash-bar-tooltip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--bg);
+  padding: 6px 8px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms;
+  white-space: nowrap;
+  z-index: 10;
+}
+.dash-bar-tooltip .tiny { color: inherit; opacity: 0.85; }
+.dash-bar-col:hover .dash-bar-tooltip { opacity: 1; }

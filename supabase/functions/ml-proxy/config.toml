@@ -1,0 +1,2 @@
+[functions.ml-proxy]
+verify_jwt = true
