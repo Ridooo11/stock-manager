@@ -30,6 +30,7 @@ export type AjusteInput = {
 
 export async function createAjuste(input: AjusteInput): Promise<void> {
   const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('Sin sesión activa')
 
   const { data: prod, error: pe } = await supabase
     .from('productos')

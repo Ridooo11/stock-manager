@@ -35,8 +35,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => subscription.unsubscribe()
   }, [])
 
-  async function signIn(email: string, password: string) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+  async function signIn(email: string, password: string, persistSession = true) {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    // Si el usuario no quiere persistir la sesión, la eliminamos de localStorage
+    // para que se destruya al cerrar la pestaña (queda solo en memoria de Supabase)
+    if (!error && !persistSession && data.session) {
+      const storageKey = Object.keys(localStorage).find((k) => k.includes('auth-token'))
+      if (storageKey) localStorage.removeItem(storageKey)
+    }
     return { error: error?.message ?? null }
   }
 

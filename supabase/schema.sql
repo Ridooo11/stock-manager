@@ -168,7 +168,7 @@ BEGIN
     NEW.id,
     NEW.email,
     COALESCE(NEW.raw_user_meta_data->>'nombre', split_part(NEW.email, '@', 1)),
-    COALESCE(NEW.raw_user_meta_data->>'role', 'vendedor')
+    'vendedor'
   )
   ON CONFLICT (id) DO NOTHING;
   RETURN NEW;

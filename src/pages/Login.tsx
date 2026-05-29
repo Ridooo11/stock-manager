@@ -17,14 +17,14 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
 
   const emailError = email && !email.includes('@') ? 'Ingresá un email válido' : null
-  const passError = password && password.length < 4 ? 'Mínimo 4 caracteres' : null
+  const passError = password && password.length < 8 ? 'Mínimo 8 caracteres' : null
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (emailError || passError || !email || !password) return
     setLoading(true)
     setError(null)
-    const { error: err } = await signIn(email, password)
+    const { error: err } = await signIn(email, password, remember)
     if (err) {
       setError('Credenciales incorrectas. Verificá tu email y contraseña.')
       setLoading(false)

@@ -8,7 +8,7 @@ export interface AuthContextValue {
   profile: UserProfile | null
   role: Role
   loading: boolean
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>
+  signIn: (email: string, password: string, persistSession?: boolean) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
 }
 

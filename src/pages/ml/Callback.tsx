@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckCircle, XCircle } from 'lucide-react'
-import { exchangeCode } from '../../lib/api/ml'
+import { exchangeCode, verifyMLOAuthState } from '../../lib/api/ml'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ML_CONNECTION_KEY } from '../../hooks/useML'
 
@@ -26,9 +26,15 @@ export default function MLCallbackPage() {
     triggered.current = true
 
     const code  = params.get('code')
+    const state = params.get('state')
     const error = params.get('error')
 
     if (error || !code) return
+
+    if (!verifyMLOAuthState(state)) {
+      mutation.reset()
+      return
+    }
 
     mutate(code)
   }, [mutate, params])

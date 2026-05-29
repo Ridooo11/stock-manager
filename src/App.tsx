@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
+import { puede } from './lib/permissions'
+import type { Permiso } from './lib/permissions'
 import AppShell from './components/shell/AppShell'
 import ToastStack from './components/shell/ToastStack'
 // Login eager: it's the initial entry point for unauthenticated users
@@ -29,6 +31,13 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+function RequireRole({ permiso, children }: { permiso: Permiso; children: React.ReactNode }) {
+  const { role, loading } = useAuth()
+  if (loading) return <div style={{ height: '100vh' }} />
+  if (!puede(role, permiso)) return <Navigate to="/dashboard" replace />
+  return <>{children}</>
+}
+
 // Blank placeholder shown while a lazy page chunk is downloading.
 // Keeps the shell (sidebar + topbar) visible so there's no layout flash.
 function PageFallback() {
@@ -40,11 +49,7 @@ export default function App() {
     <>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/ml/callback" element={
-          <Suspense fallback={<div style={{ height: '100vh' }} />}>
-            <MLCallbackPage />
-          </Suspense>
-        } />
+        {/* El callback ML requiere sesión activa */}
         <Route
           path="/*"
           element={
@@ -60,13 +65,14 @@ export default function App() {
                     <Route path="/stock"              element={<StockPage />} />
                     <Route path="/ventas"             element={<VentasPage />} />
                     <Route path="/ventas/nueva"       element={<VentaNuevaPage />} />
-                    <Route path="/ml/publicaciones" element={<MLPublicacionesPage />} />
+                    <Route path="/ml/callback"      element={<MLCallbackPage />} />
+                    <Route path="/ml/publicaciones" element={<RequireRole permiso="gestionar_publicaciones_ml"><MLPublicacionesPage /></RequireRole>} />
                     <Route path="/ml/ordenes"       element={<MLOrdenesPage />} />
                     <Route path="/ml/preguntas"     element={<MLPreguntasPage />} />
-                    <Route path="/ml/logs"          element={<MLLogsPage />} />
-                    <Route path="/reportes"           element={<ReportesPage />} />
-                    <Route path="/usuarios"           element={<UsuariosPage />} />
-                    <Route path="/configuracion"      element={<ConfiguracionPage />} />
+                    <Route path="/ml/logs"          element={<RequireRole permiso="gestionar_publicaciones_ml"><MLLogsPage /></RequireRole>} />
+                    <Route path="/reportes"           element={<RequireRole permiso="ver_reportes"><ReportesPage /></RequireRole>} />
+                    <Route path="/usuarios"           element={<RequireRole permiso="administrar_usuarios"><UsuariosPage /></RequireRole>} />
+                    <Route path="/configuracion"      element={<RequireRole permiso="gestionar_publicaciones_ml"><ConfiguracionPage /></RequireRole>} />
                   </Routes>
                 </Suspense>
               </AppShell>

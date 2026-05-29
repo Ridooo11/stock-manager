@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import type { MLStatus, Notificacion, Toast, ToastType } from '../types'
 import { UIContext } from './uiContextInstance'
 
+let _toastSeq = 0
+
 export function UIProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<string>(
     () => localStorage.getItem('sm-theme') || 'light'
@@ -28,7 +30,7 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const pushToast = useCallback((t: { type: ToastType; title: string; body?: string }) => {
-    const id = Date.now() + Math.random()
+    const id = ++_toastSeq
     setToasts((arr) => [...arr, { ...t, id }])
     setTimeout(() => {
       setToasts((arr) => arr.map((x) => x.id === id ? { ...x, leaving: true } : x))

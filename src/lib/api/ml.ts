@@ -26,19 +26,38 @@ export type MLConnectionStatus = {
 
 // ── OAuth ────────────────────────────────────────────────────────────────────
 
+export const ML_NO_CONECTADO = 'MercadoLibre no conectado'
+const ML_OAUTH_STATE_KEY = 'ml_oauth_state'
+
 export function getMLAuthUrl(): string {
+  const state = crypto.randomUUID()
+  sessionStorage.setItem(ML_OAUTH_STATE_KEY, state)
   const params = new URLSearchParams({
     response_type: 'code',
     client_id:     CLIENT_ID,
     redirect_uri:  REDIRECT_URI,
+    state,
   })
   return `${AUTH_BASE}/authorization?${params}`
 }
 
+export function verifyMLOAuthState(state: string | null): boolean {
+  const stored = sessionStorage.getItem(ML_OAUTH_STATE_KEY)
+  sessionStorage.removeItem(ML_OAUTH_STATE_KEY)
+  return !!state && !!stored && state === stored
+}
+
 export async function exchangeCode(code: string): Promise<void> {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) throw new Error('Sin sesión activa')
+
   const res = await fetch(ML_OAUTH_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON },
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: SUPABASE_ANON,
+      Authorization: `Bearer ${session.access_token}`,
+    },
     body: JSON.stringify({ action: 'exchange', code }),
   })
   const data = await res.json()
@@ -108,7 +127,7 @@ export async function fetchMLPublicaciones(): Promise<MLItem[]> {
     .select('ml_user_id')
     .eq('id', 1)
     .single()
-  if (!tokenRow?.ml_user_id) throw new Error('MercadoLibre no conectado')
+  if (!tokenRow?.ml_user_id) throw new Error(ML_NO_CONECTADO)
 
   const search = await mlFetch<{ results: string[] }>(
     `/users/${tokenRow.ml_user_id}/items/search?limit=100`
@@ -194,7 +213,7 @@ export async function fetchMLOrdenes(limit = 50): Promise<MLOrder[]> {
     .select('ml_user_id')
     .eq('id', 1)
     .single()
-  if (!tokenRow?.ml_user_id) throw new Error('MercadoLibre no conectado')
+  if (!tokenRow?.ml_user_id) throw new Error(ML_NO_CONECTADO)
 
   const res = await mlFetch<{ results: MLOrder[] }>(
     `/orders/search?seller=${tokenRow.ml_user_id}&sort=date_desc&limit=${limit}`
@@ -221,7 +240,7 @@ export async function fetchMLPreguntas(): Promise<MLPregunta[]> {
     .select('ml_user_id')
     .eq('id', 1)
     .single()
-  if (!tokenRow?.ml_user_id) throw new Error('MercadoLibre no conectado')
+  if (!tokenRow?.ml_user_id) throw new Error(ML_NO_CONECTADO)
 
   const res = await mlFetch<{ questions: MLPregunta[] }>(
     `/questions/search?seller_id=${tokenRow.ml_user_id}&limit=50&sort_fields=date_created&sort_types=DESC`
